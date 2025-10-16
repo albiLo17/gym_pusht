@@ -140,6 +140,7 @@ class PushTEnv(gym.Env):
         render_mode="rgb_array",
         block_cog=None,
         damping=None,
+        legacy=False,
         observation_width=96,
         observation_height=96,
         visualization_width=680,
@@ -155,6 +156,8 @@ class PushTEnv(gym.Env):
         self.observation_height = observation_height
         self.visualization_width = visualization_width
         self.visualization_height = visualization_height
+        
+        self.legacy = legacy # for legacy compatibility in reset_to_state
 
         # Initialize spaces
         self._initialize_observation_space()
@@ -458,8 +461,15 @@ class PushTEnv(gym.Env):
         # Setting angle rotates with respect to center of mass, therefore will modify the geometric position if not
         # the same as CoM. Therefore should theoretically set the angle first. But for compatibility with legacy data,
         # we do the opposite.
-        self.block.position = list(state[2:4])
-        self.block.angle = state[4]
+        
+        
+        if self.legacy:
+            # for compatiblity with legacy data
+            self.block.angle = state[4]
+            self.block.position = list(state[2:4])
+        else:
+            self.block.position = list(state[2:4])
+            self.block.angle = state[4]
 
         # Run physics to take effect
         self.space.step(self.dt)
